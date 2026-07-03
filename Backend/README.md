@@ -19,6 +19,22 @@ This directory contains the FastAPI backend services powering AgriLens. It is de
 To run LLM generation efficiently at scale, the backend implements multiple layers of token and request compression:
 
 ```mermaid
+%%{init: {
+  'theme': 'dark',
+  'themeVariables': {
+    'background': '#0b0f19',
+    'primaryColor': '#1e293b',
+    'primaryTextColor': '#f8fafc',
+    'primaryBorderColor': '#334155',
+    'lineColor': '#10b981',
+    'secondaryColor': '#0f172a',
+    'tertiaryColor': '#1e293b',
+    'mainBkg': '#1e293b',
+    'nodeBorder': '#334155',
+    'clusterBkg': '#0f172a',
+    'clusterBorder': '#1e293b'
+  }
+}}%%
 graph TD
     User([User Request]) --> Router[FastAPI main.py]
     Router -->|1. Generate Cache Key| HashGen{"SHA-256 Hash of Request"}

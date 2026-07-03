@@ -6,6 +6,17 @@ By leveraging cutting-edge LLMs and optimized token-saving caching layers, AgriL
 
 ---
 
+## 📖 Project Description
+
+AgriLens is a next-generation Progressive Web Application (PWA) built specifically for smallholder farmers who lack direct access to crop scientists and precision agricultural tools. The application integrates advanced artificial intelligence directly into the agricultural workflow:
+
+* **Instant Diagnostic Scanning**: Uses visual models to process photos of infected crop leaves, returning specific pathogens, severity levels, and actionable organic and chemical remediation strategies.
+* **Intelligent Soil and Weather Alerting**: Analyzes ambient forecasts alongside micro-climate parameters (like soil moisture and soil temperature at 0-7cm depth) to generate localized warnings for frost, heat stress, drought, and rain.
+* **Indic Language Voice Portal**: Features a hands-free floating voice assistant supporting English, Hindi, Kannada, Telugu, and Tamil. The assistant processes verbal queries and reads out responses in the farmer's native tongue.
+* **Obsidian Caching & Token Optimizer**: Employs a custom FastAPI context compression middleware that intercepts LLM calls, routes requests through pre-built markdown knowledge bases, compresses JSON prompt schemas, and caches results to reduce operational costs by up to 60%.
+
+---
+
 ## <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 8px; color: #e07a5f;"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg> Problem Statement & Challenges
 
 Modern agriculture faces several compounding hurdles, particularly in developing regions:
@@ -36,6 +47,22 @@ AgriLens addresses these problems with a unified, voice-enabled, low-latency pla
 The following diagram illustrates the data flow and how the Frontend, Backend, External APIs, and Caching layers interact:
 
 ```mermaid
+%%{init: {
+  'theme': 'dark',
+  'themeVariables': {
+    'background': '#0b0f19',
+    'primaryColor': '#1e293b',
+    'primaryTextColor': '#f8fafc',
+    'primaryBorderColor': '#334155',
+    'lineColor': '#10b981',
+    'secondaryColor': '#0f172a',
+    'tertiaryColor': '#1e293b',
+    'mainBkg': '#1e293b',
+    'nodeBorder': '#334155',
+    'clusterBkg': '#0f172a',
+    'clusterBorder': '#1e293b'
+  }
+}}%%
 graph TD
     %% Frontend Components
     subgraph Frontend ["React Application - Port 3000"]
@@ -85,9 +112,9 @@ graph TD
     Main -->|Fetch Weather| Weather
     Main -->|Fetch News| News
     
-    style Frontend fill:#eaf4f4,stroke:#3b7a57,stroke-width:2px
-    style Backend fill:#f4f1de,stroke:#e07a5f,stroke-width:2px
-    style External fill:#eae2b7,stroke:#003049,stroke-width:2px
+    style Frontend fill:#111c24,stroke:#3b7a57,stroke-width:2px
+    style Backend fill:#1f1e1a,stroke:#e07a5f,stroke-width:2px
+    style External fill:#16191c,stroke:#4a5568,stroke-width:2px
 ```
 
 ---

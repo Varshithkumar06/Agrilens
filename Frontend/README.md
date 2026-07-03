@@ -69,6 +69,21 @@ src/
 ## <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 8px; color: #560bad;"><path d="M5 12.5a8 8 0 0 1 14 0M1.5 9a13 13 0 0 1 21 0M8.5 16a5 5 0 0 1 7 0M12 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg> Authentication & Offline Synchronization
 
 ```mermaid
+%%{init: {
+  'theme': 'dark',
+  'themeVariables': {
+    'background': '#0b0f19',
+    'primaryColor': '#1e293b',
+    'primaryTextColor': '#f8fafc',
+    'lineColor': '#10b981',
+    'actorBkg': '#1e293b',
+    'actorBorder': '#334155',
+    'actorTextColor': '#f8fafc',
+    'noteBkgColor': '#1e293b',
+    'noteTextColor': '#f8fafc',
+    'noteBorderColor': '#334155'
+  }
+}}%%
 sequenceDiagram
     autonumber
     actor Farmer as Farmer (React App)
