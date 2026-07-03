@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getWeatherForecast, getLocation } from '../services/weatherApi';
 import { generateIrrigationPlan } from '../services/geminiApi';
 import WeatherCard from '../components/WeatherCard';
@@ -8,6 +9,7 @@ import { SkeletonWeather } from '../components/Skeletons';
 
 export default function WeatherPage() {
   const { farmer } = useAuth();
+  const { lang } = useLanguage();
   const [weather, setWeather] = useState(null);
   const [irrigationPlan, setIrrigationPlan] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -25,6 +27,14 @@ export default function WeatherPage() {
     loadWeather();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Auto-translate if language changes
+  useEffect(() => {
+    if (irrigationPlan && !planLoading && weather) {
+      handleGeneratePlan();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   const loadWeather = async () => {
     setLoading(true);
@@ -59,25 +69,21 @@ export default function WeatherPage() {
     setPlanError(null);
     setIrrigationPlan(null);
 
+    // Pass the raw Open-Meteo daily format — backend's compress_weather_data() expects this
     const weatherData = {
-      location: {
-        latitude: location?.latitude,
-        longitude: location?.longitude,
-        timezone: weather.timezone,
-      },
-      daily: weather.daily?.time?.map((date, i) => ({
-        date,
-        temperature_max: weather.daily.temperature_2m_max?.[i],
-        temperature_min: weather.daily.temperature_2m_min?.[i],
-        precipitation: weather.daily.precipitation_sum?.[i],
-        wind_speed_max: weather.daily.windspeed_10m_max?.[i],
-        uv_index_max: weather.daily.uv_index_max?.[i],
-        humidity_mean: weather.daily.relative_humidity_2m_mean?.[i],
-      }))
+      daily: {
+        time:                  weather.daily?.time                        || [],
+        temperature_2m_max:    weather.daily?.temperature_2m_max          || [],
+        temperature_2m_min:    weather.daily?.temperature_2m_min          || [],
+        precipitation_sum:     weather.daily?.precipitation_sum           || [],
+        windspeed_10m_max:     weather.daily?.windspeed_10m_max           || [],
+        uv_index_max:          weather.daily?.uv_index_max                || [],
+        relative_humidity_2m_mean: weather.daily?.relative_humidity_2m_mean || [],
+      }
     };
 
     try {
-      const plan = await generateIrrigationPlan(cropName, weatherData);
+      const plan = await generateIrrigationPlan(cropName, weatherData, lang);
       setIrrigationPlan(plan);
     } catch (err) {
       setPlanError('Failed to generate irrigation plan. Please check your API key and try again.');

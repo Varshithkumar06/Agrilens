@@ -68,12 +68,15 @@ export default function HomePage() {
       .then(data => setWeather(data))
       .catch(() => setSeason(getCurrentSeason(20)))
       .finally(() => setLoadingWeather(false));
+  }, []);
 
-    getAgricultureNews()
+  useEffect(() => {
+    setLoadingNews(true);
+    getAgricultureNews(lang)
       .then(articles => setNewsArticles(articles || []))
       .catch(() => {})
       .finally(() => setLoadingNews(false));
-  }, []);
+  }, [lang]);
 
   const currentWeather = weather?.current;
   const weatherInfo = currentWeather

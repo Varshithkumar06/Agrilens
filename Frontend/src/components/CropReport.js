@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import { useLanguage } from '../context/LanguageContext';
 
 function UrgencyBadge({ level }) {
   const config = {
@@ -31,35 +32,32 @@ function SeverityBadge({ severity }) {
   );
 }
 
-function PesticideCard({ pesticide }) {
+function PesticideCard({ pesticide, t }) {
   return (
     <div className="pesticide-card">
       <div className="pesticide-header">
         <h4 className="pesticide-name">{pesticide.name}</h4>
-        {pesticide.is_toxic && (
-          <span className="pesticide-toxic-badge">Toxic</span>
-        )}
       </div>
       <div className="pesticide-details">
         <div className="pesticide-detail-row">
-          <span className="pesticide-detail-label">Type:</span>
+          <span className="pesticide-detail-label">{t('report.type')}:</span>
           <span style={{ textTransform: 'capitalize' }}>{pesticide.type}</span>
         </div>
         <div className="pesticide-detail-row">
-          <span className="pesticide-detail-label">Dosage:</span>
+          <span className="pesticide-detail-label">{t('report.dosage')}:</span>
           <span className="pesticide-dosage">{pesticide.dosage}</span>
         </div>
         <div className="pesticide-detail-row">
-          <span className="pesticide-detail-label">Apply:</span>
+          <span className="pesticide-detail-label">{t('report.apply')}:</span>
           <span>{pesticide.application_method}</span>
         </div>
         <div className="pesticide-detail-row">
-          <span className="pesticide-detail-label">Frequency:</span>
+          <span className="pesticide-detail-label">{t('report.frequency')}:</span>
           <span>{pesticide.frequency}</span>
         </div>
         {pesticide.precautions && (
           <div className="pesticide-precaution">
-            Warning: {pesticide.precautions}
+            {t('report.warning')}: {pesticide.precautions}
           </div>
         )}
       </div>
@@ -67,8 +65,10 @@ function PesticideCard({ pesticide }) {
   );
 }
 
-export default function CropReport({ data, imageUrl }) {
+export default function CropReport({ data, imageUrl, onReset }) {
+  const { t } = useLanguage();
   const reportRef = useRef(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   const handleDownloadImage = async () => {
     if (!reportRef.current) return;
@@ -139,16 +139,54 @@ export default function CropReport({ data, imageUrl }) {
 
   return (
     <div className="page-transition">
+      {/* Image Preview Modal */}
+      {showPreview && imageUrl && (
+        <div 
+          style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 9999,
+            display: 'flex', justifyContent: 'center', alignItems: 'center',
+            backdropFilter: 'blur(4px)', padding: '1rem'
+          }}
+          onClick={() => setShowPreview(false)}
+        >
+          <div style={{ position: 'relative', maxWidth: '100%', maxHeight: '100%' }}>
+            <button 
+              onClick={() => setShowPreview(false)}
+              style={{
+                position: 'absolute', top: '-2.5rem', right: '0', color: 'white',
+                background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem',
+                display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1rem', fontWeight: '500'
+              }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" style={{ width: '1.5rem', height: '1.5rem' }} stroke="currentColor" strokeWidth="2">
+                <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              {t('report.close')}
+            </button>
+            <img 
+              src={imageUrl} 
+              alt="Full size crop" 
+              style={{ 
+                maxWidth: '100%', maxHeight: '85vh', objectFit: 'contain', 
+                borderRadius: '8px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+              }} 
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Action Buttons */}
       <div className="report-actions">
         <button onClick={handleDownloadImage} className="btn-secondary" style={{ fontSize: '0.75rem', padding: '0.5rem 0.75rem' }}>
-          Save as Image
+          {t('report.saveAsImage')}
         </button>
         <button onClick={handleDownloadPDF} className="btn-secondary" style={{ fontSize: '0.75rem', padding: '0.5rem 0.75rem' }}>
-          Download PDF
+          {t('report.downloadPdf')}
         </button>
         <button onClick={handleShare} className="btn-secondary" style={{ fontSize: '0.75rem', padding: '0.5rem 0.75rem' }}>
-          Share
+          {t('report.share')}
         </button>
       </div>
 
@@ -158,7 +196,23 @@ export default function CropReport({ data, imageUrl }) {
         <div className="glass-card report-header-card">
           <div className="report-header-content">
             {imageUrl && (
-              <img src={imageUrl} alt="Scanned crop" className="report-header-image" />
+              <div 
+                className="report-header-image-wrapper hover-scale" 
+                onClick={() => setShowPreview(true)}
+                style={{ cursor: 'pointer', position: 'relative', overflow: 'hidden', flexShrink: 0, borderRadius: '12px' }}
+                title="Click to view full image"
+              >
+                <img src={imageUrl} alt="Scanned crop" className="report-header-image" />
+                <div style={{
+                  position: 'absolute', bottom: '0.25rem', right: '0.25rem', 
+                  background: 'rgba(0,0,0,0.5)', color: 'white', borderRadius: '4px',
+                  padding: '2px 4px', pointerEvents: 'none'
+                }}>
+                  <svg viewBox="0 0 24 24" fill="none" style={{ width: '1rem', height: '1rem' }} stroke="currentColor" strokeWidth="2">
+                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+              </div>
             )}
             <div style={{ flex: 1 }}>
               <div className="report-badges">
@@ -178,14 +232,14 @@ export default function CropReport({ data, imageUrl }) {
         {data.disease_detected?.toLowerCase() !== 'healthy' && (
           <div className="glass-card report-section">
             <h3 className="section-title mb-4" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              Disease Detected:
+              {t('report.diseaseDetected')}:
               <span style={{ color: data.disease_severity === 'severe' ? 'var(--danger-600)' : 'var(--bronze-600)' }}>
                 {data.disease_detected}
               </span>
             </h3>
 
             <div className="mb-4">
-              <h4 style={{ fontWeight: '600', color: 'var(--stone-700)', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Treatment Plan</h4>
+              <h4 style={{ fontWeight: '600', color: 'var(--stone-700)', marginBottom: '0.5rem', fontSize: '0.875rem' }}>{t('report.treatmentPlan')}</h4>
               <div>
                 {data.treatment_plan?.map((step, i) => (
                   <div key={i} className="report-treatment-step">
@@ -201,10 +255,10 @@ export default function CropReport({ data, imageUrl }) {
         {/* Pesticides */}
         {data.recommended_pesticides?.length > 0 && (
           <div className="glass-card report-section">
-            <h3 className="section-title mb-4">Recommended Pesticides</h3>
+            <h3 className="section-title mb-4">{t('report.recommendedPesticides')}</h3>
             <div className="pesticide-grid">
               {data.recommended_pesticides.map((p, i) => (
-                <PesticideCard key={i} pesticide={p} />
+                <PesticideCard key={i} pesticide={p} t={t} />
               ))}
             </div>
           </div>
@@ -213,7 +267,7 @@ export default function CropReport({ data, imageUrl }) {
         {/* Organic Alternatives */}
         {data.organic_alternatives?.length > 0 && (
           <div className="glass-card report-section">
-            <h3 className="section-title mb-3">Organic Alternatives</h3>
+            <h3 className="section-title mb-3">{t('report.organicAlternatives')}</h3>
             <div>
               {data.organic_alternatives.map((alt, i) => (
                 <div key={i} className="list-item">
@@ -228,7 +282,7 @@ export default function CropReport({ data, imageUrl }) {
         {/* Fertilizer Suggestions */}
         {data.fertilizer_suggestions && (
           <div className="glass-card report-section">
-            <h3 className="section-title mb-3">Fertilizer Suggestions</h3>
+            <h3 className="section-title mb-3">{t('report.fertilizerSuggestions')}</h3>
             <p style={{ fontSize: '0.875rem', color: 'var(--stone-700)', lineHeight: '1.6' }}>{data.fertilizer_suggestions}</p>
           </div>
         )}
@@ -236,7 +290,7 @@ export default function CropReport({ data, imageUrl }) {
         {/* General Tips */}
         {data.general_crop_tips?.length > 0 && (
           <div className="glass-card report-section">
-            <h3 className="section-title mb-3">Crop Care Tips</h3>
+            <h3 className="section-title mb-3">{t('report.cropCareTips')}</h3>
             <div className="tips-grid">
               {data.general_crop_tips.map((tip, i) => (
                 <div key={i} className="list-item-bg">
@@ -254,6 +308,23 @@ export default function CropReport({ data, imageUrl }) {
         <div className="report-footer">
           Analyzed by AgriLens AI — {new Date().toLocaleDateString()}
         </div>
+
+        {/* Bottom Actions */}
+        {onReset && (
+          <div style={{ marginTop: '2rem', paddingBottom: '2rem', textAlign: 'center' }}>
+            <button 
+              onClick={onReset} 
+              className="btn-primary" 
+              style={{ width: '100%', maxWidth: '300px', margin: '0 auto', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" style={{ width: '1.25rem', height: '1.25rem' }} stroke="currentColor" strokeWidth="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" strokeLinecap="round" strokeLinejoin="round"/>
+                <circle cx="12" cy="13" r="4" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              Scan another leaf
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

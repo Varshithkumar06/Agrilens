@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import ImageUploader from '../components/ImageUploader';
@@ -9,28 +9,51 @@ import { analyzeCropImage } from '../services/geminiApi';
 
 export default function ScannerPage() {
   const { saveScanResult } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [isProcessing, setIsProcessing] = useState(false);
   const [report, setReport] = useState(null);
   const [error, setError] = useState(null);
   const [imageUrl, setImageUrl] = useState(null);
   const [showShop, setShowShop] = useState(false);
 
+  const [currentScan, setCurrentScan] = useState(null);
+
+  // Auto-translate if language changes while a report is showing
+  useEffect(() => {
+    if (currentScan && report && !isProcessing) {
+      const reAnalyze = async () => {
+        setIsProcessing(true);
+        try {
+          const result = await analyzeCropImage(currentScan.base64, currentScan.mimeType, lang);
+          setReport(result);
+          saveScanResult(result, currentScan.dataUrl);
+        } catch (err) {
+          console.error('Translation re-analysis failed:', err);
+        } finally {
+          setIsProcessing(false);
+        }
+      };
+      reAnalyze();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+
   const handleImageSelect = async (base64, mimeType, dataUrl) => {
+    setCurrentScan({ base64, mimeType, dataUrl });
     setIsProcessing(true);
     setError(null);
     setReport(null);
     setImageUrl(dataUrl);
 
     try {
-      const result = await analyzeCropImage(base64, mimeType);
+      const result = await analyzeCropImage(base64, mimeType, lang);
       setReport(result);
       saveScanResult(result, dataUrl);
     } catch (err) {
       console.error('Analysis error:', err);
       setError(
-        err.message.includes('API')
-          ? 'Could not connect to AI service. Please check your API key and try again.'
+        err.message.includes('API') || err.message.includes('Gemini') || err.message.includes('quota') || err.message.includes('429')
+          ? 'API Quota Exceeded: The AI service has reached its request limit. Please try again later or use a different API key.'
           : 'Failed to analyze the image. Please try again with a clearer photo.'
       );
     } finally {
@@ -43,6 +66,7 @@ export default function ScannerPage() {
     setError(null);
     setImageUrl(null);
     setShowShop(false);
+    setCurrentScan(null);
   };
 
   return (
@@ -104,7 +128,7 @@ export default function ScannerPage() {
               {t('scanner.shopBtn')}
             </button>
           </div>
-          <CropReport data={report} imageUrl={imageUrl} />
+          <CropReport data={report} imageUrl={imageUrl} onReset={() => setReport(null)} />
         </>
       )}
 

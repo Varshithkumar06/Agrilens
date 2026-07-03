@@ -42,6 +42,7 @@ export default function Navbar() {
     { path: '/scanner', label: t('nav.scanner') },
     { path: '/weather', label: t('nav.weather') },
     { path: '/encyclopedia', label: t('nav.encyclopedia') },
+    { path: '/community', label: t('nav.community') },
   ];
 
   return (

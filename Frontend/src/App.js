@@ -11,17 +11,20 @@ import HomePage from './pages/HomePage';
 import ScannerPage from './pages/ScannerPage';
 import WeatherPage from './pages/WeatherPage';
 import EncyclopediaPage from './pages/EncyclopediaPage';
+import CommunityPage from './pages/CommunityPage';
 import MyCropPage from './pages/MyCropPage';
 import SplashScreen from './components/SplashScreen';
 
 function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div className="spinner"></div></div>;
   if (!isAuthenticated) return <Navigate to="/landing" replace />;
   return children;
 }
 
 function PublicRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div className="spinner"></div></div>;
   if (isAuthenticated) return <Navigate to="/" replace />;
   return children;
 }
@@ -76,6 +79,7 @@ function AppRoutes() {
                     <Route path="/scanner" element={<ScannerPage />} />
                     <Route path="/weather" element={<WeatherPage />} />
                     <Route path="/encyclopedia" element={<EncyclopediaPage />} />
+                    <Route path="/community" element={<CommunityPage />} />
                   </Routes>
                 </main>
                 <AskAgent />

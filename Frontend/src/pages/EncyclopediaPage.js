@@ -1,31 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { generateCropProfile } from '../services/geminiApi';
+import { useLanguage } from '../context/LanguageContext';
 
 const commonCrops = [
-  { name: 'Rice', category: 'Cereal' },
-  { name: 'Wheat', category: 'Cereal' },
-  { name: 'Corn (Maize)', category: 'Cereal' },
-  { name: 'Tomato', category: 'Vegetable' },
-  { name: 'Potato', category: 'Vegetable' },
-  { name: 'Onion', category: 'Vegetable' },
-  { name: 'Cotton', category: 'Cash Crop' },
-  { name: 'Sugarcane', category: 'Cash Crop' },
-  { name: 'Soybean', category: 'Legume' },
-  { name: 'Chickpea', category: 'Legume' },
-  { name: 'Mango', category: 'Fruit' },
-  { name: 'Banana', category: 'Fruit' },
-  { name: 'Apple', category: 'Fruit' },
-  { name: 'Grape', category: 'Fruit' },
-  { name: 'Chili Pepper', category: 'Spice' },
-  { name: 'Turmeric', category: 'Spice' },
-  { name: 'Tea', category: 'Beverage' },
-  { name: 'Coffee', category: 'Beverage' },
-  { name: 'Sunflower', category: 'Oilseed' },
-  { name: 'Groundnut', category: 'Oilseed' },
-  { name: 'Cabbage', category: 'Vegetable' },
-  { name: 'Carrot', category: 'Vegetable' },
-  { name: 'Cucumber', category: 'Vegetable' },
-  { name: 'Okra (Lady Finger)', category: 'Vegetable' },
+  { name: 'Rice', category: 'Cereal', image: 'https://images.unsplash.com/photo-1506102390745-f6c152c1767e?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Wheat', category: 'Cereal', image: 'https://images.unsplash.com/photo-1473216858204-7ab9a3e2183e?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Corn (Maize)', category: 'Cereal', image: 'https://images.unsplash.com/photo-1599806497127-1fdfecbe98ef?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Tomato', category: 'Vegetable', image: 'https://images.unsplash.com/photo-1592841200229-bb585d405610?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Potato', category: 'Vegetable', image: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Onion', category: 'Vegetable', image: 'https://images.unsplash.com/photo-1618512496248-a07ce80bb4bb?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Cotton', category: 'Cash Crop', image: 'https://images.unsplash.com/photo-1583321526487-759b7944122d?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Sugarcane', category: 'Cash Crop', image: 'https://images.unsplash.com/photo-1590494441584-c819175f7823?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Soybean', category: 'Legume', image: 'https://images.unsplash.com/photo-1551641506-ee5bc4cb22f6?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Chickpea', category: 'Legume', image: 'https://images.unsplash.com/photo-1515942400420-bbaf3fae21db?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Mango', category: 'Fruit', image: 'https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Banana', category: 'Fruit', image: 'https://images.unsplash.com/photo-1481349518771-20055b2a7b24?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Apple', category: 'Fruit', image: 'https://images.unsplash.com/photo-1560806887-1e4cd0b9faa6?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Grape', category: 'Fruit', image: 'https://images.unsplash.com/photo-1596426462788-b2deaf80edaa?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Chili Pepper', category: 'Spice', image: 'https://images.unsplash.com/photo-1588015332195-ddcc9b9643d9?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Turmeric', category: 'Spice', image: 'https://images.unsplash.com/photo-1615486511484-60ef02604c3d?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Tea', category: 'Beverage', image: 'https://images.unsplash.com/photo-1555510657-37d45543d226?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Coffee', category: 'Beverage', image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Sunflower', category: 'Oilseed', image: 'https://images.unsplash.com/photo-1597848212624-a19eb35e2651?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Groundnut', category: 'Oilseed', image: 'https://images.unsplash.com/photo-1629828456641-a67b45f4df21?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Cabbage', category: 'Vegetable', image: 'https://images.unsplash.com/photo-1530914949503-490e620573e8?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Carrot', category: 'Vegetable', image: 'https://images.unsplash.com/photo-1598170845058-285d304bd3c6?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Cucumber', category: 'Vegetable', image: 'https://images.unsplash.com/photo-1604977211151-50ea0415aefc?w=1920&h=1080&fit=crop&q=100' },
+  { name: 'Okra (Lady Finger)', category: 'Vegetable', image: 'https://images.unsplash.com/photo-1595856403661-bc370ce7c8d9?w=1920&h=1080&fit=crop&q=100' },
 ];
 
 function CropProfileDisplay({ profile }) {
@@ -134,6 +135,7 @@ function CropProfileDisplay({ profile }) {
 }
 
 export default function EncyclopediaPage() {
+  const { lang } = useLanguage();
   const [search, setSearch] = useState('');
   const [selectedCrop, setSelectedCrop] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -154,7 +156,7 @@ export default function EncyclopediaPage() {
     setProfile(null);
 
     try {
-      const result = await generateCropProfile(crop.name);
+      const result = await generateCropProfile(crop.name, lang);
       setProfile(result);
     } catch (err) {
       setError('Failed to generate crop profile. Please check your API key and try again.');
@@ -162,6 +164,14 @@ export default function EncyclopediaPage() {
       setLoading(false);
     }
   };
+
+  // Auto-translate if language changes
+  useEffect(() => {
+    if (selectedCrop && profile && !loading) {
+      handleCropSelect(selectedCrop);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   const handleBack = () => {
     setSelectedCrop(null);
@@ -217,11 +227,20 @@ export default function EncyclopediaPage() {
                       key={crop.name}
                       onClick={() => handleCropSelect(crop)}
                       className="glass-card glass-card-hover crop-grid-item"
+                      style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
                     >
-                      <div className="crop-grid-icon">
-                        <span>{crop.name.charAt(0)}</span>
+                      <div style={{ height: '16rem', width: '100%', position: 'relative' }}>
+                        <img 
+                          src={crop.image} 
+                          alt={crop.name} 
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          referrerPolicy="no-referrer"
+                        />
+                        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%)' }} />
+                        <span style={{ position: 'absolute', bottom: '0.75rem', left: '0.75rem', color: 'white', fontWeight: '600', fontSize: '1rem', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>
+                          {crop.name}
+                        </span>
                       </div>
-                      <span className="crop-grid-name">{crop.name}</span>
                     </button>
                   ))}
               </div>

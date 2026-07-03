@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getAgricultureNews } from '../services/newsApi';
+import { useLanguage } from '../context/LanguageContext';
 
 const trendingStories = [
   {
@@ -49,6 +50,7 @@ const tagColors = {
 };
 
 export default function NewsCarousel() {
+  const { lang } = useLanguage();
   const [stories, setStories] = useState(trendingStories);
   const [current, setCurrent] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -56,7 +58,7 @@ export default function NewsCarousel() {
 
   // Fetch live news and merge with trending
   useEffect(() => {
-    getAgricultureNews().then(articles => {
+    getAgricultureNews(lang).then(articles => {
       if (articles?.length > 0) {
         const liveStories = articles.slice(0, 5).map(a => ({
           title: a.title,
@@ -66,10 +68,11 @@ export default function NewsCarousel() {
           image: a.image,
           tag: 'Live News',
         }));
-        setStories([...trendingStories, ...liveStories]);
+        // Put live stories first so users see fresh news immediately
+        setStories([...liveStories, ...trendingStories]);
       }
     }).catch(() => {});
-  }, []);
+  }, [lang]);
 
   // Auto-play
   const nextSlide = useCallback(() => {
