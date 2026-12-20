@@ -114,7 +114,7 @@ body.on-auth #ts{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 <script>
 const $=s=>document.querySelector(s),S=(k,d)=>{try{const v=localStorage.getItem('al_'+k);return v?JSON.parse(v):d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const API=(window.AGRILENS_API||(location.protocol.startsWith('http')&&location.port==='5000'?location.origin:'http://127.0.0.1:5000')).replace(/\/$/,'');
+const API=(window.AGRILENS_API||(location.protocol.startsWith('http')&&location.port==='5000'?location.origin:'https://agrilens.backend.amplify.app')).replace(/\/$/,'');
 let authToken=S('token',''),user=S('user',null),authTab='in',authStep='in',authEmail='',authBusy=false;
 let scans=[],saved=[],likes=[],q='',cat='All',lastRes=null,wx=null,wxCity='',scanBusy=false,scanCrop='',chatMsgs=[],chatBusy=false,rec=null,listening=false;
 const DEF_POSTS=[{id:1,u:'Meera, Mandya',x:'Switched to drip on my tomatoes this season. Water use is down by a third and leaves look cleaner.',n:24},{id:2,u:'Ravi, Dharwad',x:'Early blight showed up after the humid week. Removing lower leaves right away stopped it spreading.',n:17},{id:3,u:'Anita, Belagavi',x:'Neem cake in the soil before sowing has kept my chilli beds free of nematodes two years running.',n:31}];
