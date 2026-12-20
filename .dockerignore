@@ -1,0 +1,12 @@
+.env
+.env.*
+.git
+.venv
+__pycache__
+*.pyc
+*.log
+*.bak
+data/cache
+boat-headphones
+public
+.amplify

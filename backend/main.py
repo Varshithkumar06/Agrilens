@@ -11,7 +11,6 @@ if __package__ in (None, ""):
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import auth
@@ -26,9 +25,6 @@ from .utils import JsonCache, RateLimiter, norm, sha
 log = logging.getLogger("agrilens")
 app = FastAPI(title="AgriLens API", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors), allow_methods=["GET", "POST", "PUT"], allow_headers=["*"])
-
-# Serve frontend static files
-app.mount("/", StaticFiles(directory=ROOT, html=True), name="frontend")
 
 DB = PesticideDB()
 GUIDES = JsonCache(settings.cache_dir / "guides.json")
