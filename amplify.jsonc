@@ -1,0 +1,10 @@
+{
+  "name": "agrilens",
+  "deploy": {
+    "install": "true",
+    "build": "rm -rf public && mkdir -p public && cp AgriLens.html public/index.html",
+    "output_directory": "public"
+  },
+  "spa_fallback": "/index.html",
+  "backend": {}
+}
